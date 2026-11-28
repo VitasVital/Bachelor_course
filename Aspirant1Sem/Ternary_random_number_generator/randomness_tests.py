@@ -138,36 +138,6 @@ def runs_length_distribution(seq, max_len=10):
     p = 1 - chi2.cdf(stat, df)
     return stat, p
 
-# -------------------------- NIST тесты (через библиотеку nistrng) --------------------------
-def run_nist_tests(seq_trits, bit_encoding=None, shuffle_bits=True):
-    """
-    Преобразует троичную последовательность в битовую с возможным перемешиванием битов.
-    """
-    if bit_encoding is None:
-        bit_encoding = {-1: '00', 0: '01', 1: '10'}
-
-    # Шаг 1: кодирование в биты
-    pairs = [bit_encoding[t] for t in seq_trits]
-    
-    if shuffle_bits:
-        # Шаг 2: разделяем на первые и вторые биты
-        first_bits = [int(p[0]) for p in pairs]
-        second_bits = [int(p[1]) for p in pairs]
-        # Перемешиваем: сначала все первые, затем все вторые
-        bits = first_bits + second_bits
-    else:
-        bits = [int(b) for pair in pairs for b in pair]
-
-    # Далее стандартный код с nistrng
-    from nistrng import pack_sequence, check_eligibility_all_battery, run_all_battery, SP800_22R1A_BATTERY
-    binary_seq = pack_sequence(bits)
-    eligible = check_eligibility_all_battery(binary_seq, SP800_22R1A_BATTERY)
-    results = run_all_battery(binary_seq, eligible, False)
-    report = {}
-    for res, _ in results:
-        report[res.name] = {'p_value': res.score, 'passed': res.passed}
-    return report
-
 def block_entropy_test(seq, block_size=3):
     """
     Тест «Покер»: равномерность распределения блоков длины block_size.

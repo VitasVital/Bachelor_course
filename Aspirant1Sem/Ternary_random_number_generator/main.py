@@ -10,8 +10,14 @@ from transition_matrix import (build_transition_matrix, stationary_distribution,
 from simulator import TRNGSimulator
 from randomness_tests import (
     chi_square_uniform, chi_square_independence, runs_test, autocorrelation,
-    entropy, mutual_information, runs_length_distribution, run_nist_tests,
+    entropy, mutual_information, runs_length_distribution, 
     block_entropy_test, gap_test, linear_complexity_over_gf3
+)
+from nist_bitwise import (
+    run_nist_tests,
+    ternary_to_bits_rejection,
+    ternary_to_bits_simple,
+    print_report
 )
 from alternative_topologies import compare_topologies
 from collections import defaultdict
@@ -117,18 +123,30 @@ def run_tests(seq, name="Последовательность", advanced=False):
         print(f"Gap-тест (символ 0): χ² = {stat_gap:.2f}, p = {p_gap:.4f}")
         lc = linear_complexity_over_gf3(seq)
         print(f"Линейная сложность: {lc:.1f} (теор. ~{len(seq)/2:.1f})")
-        # NIST
-        print("\n--- Тесты NIST (контрольный прогон) ---")
-        nist_res = run_nist_tests(seq)
-        if nist_res:
-            passed_count = sum(1 for v in nist_res.values() if v['passed'])
-            total = len(nist_res)
-            print(f"NIST: пройдено {passed_count} из {total} "
-                  f"({(passed_count / total) * 100:.1f}%)")
-            # Детали по каждому тесту
-            for name, res in nist_res.items():
-                print(f"  {name}: p-value={res['p_value']:.4f} "
-                      f"{'✓' if res['passed'] else '✗'}")
+        # NIST: сначала корректно преобразуем триты в биты
+        print("\n--- Тесты NIST SP 800-22 ---")
+
+        bits = ternary_to_bits_rejection(
+            np.asarray(seq, dtype=int),
+            block_trits=20
+        )
+
+        print(f"Исходных тритов: {len(seq)}")
+        print(f"Битов после преобразования: {len(bits)}")
+
+        if len(bits) < 1_000_000:
+            print(
+                "Внимание: получено меньше 1 000 000 битов. "
+                "Некоторые тесты могут быть неприменимы или менее надёжны."
+            )
+
+        nist_res = run_nist_tests(
+            bits,
+            alpha=0.01,
+            full_templates=False
+        )
+
+        print_report(nist_res)
     return acf
 
 
@@ -145,8 +163,8 @@ def plot_autocorrelation(acf, title="Автокорреляционная фун
 def main():
     parser = argparse.ArgumentParser(description="Троичный TRNG симулятор")
     parser.add_argument("--N", type=int, default=2, help="Число вентилей")
-    parser.add_argument("--num_samples", type=int, default=100000,
-                        help="Длина последовательности")
+    parser.add_argument("--num_samples", type=int, default=1_000_000,
+                        help="Длина исходной троичной последовательности")
     parser.add_argument("--delay_distr", type=str, default="exponential",
                         choices=["exponential", "uniform", "gamma",
                                  "deterministic"],
