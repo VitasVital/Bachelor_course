@@ -1,2 +1,0 @@
-\babel@toc {russian}{}\relax 
-\contentsline {subsection}{\numberline {0.1}Автоматы. Эксперименты с автоматами. Алгебры регулярных выражений. Теорема Клини о регулярных языках}{2}{subsection.0.1}%

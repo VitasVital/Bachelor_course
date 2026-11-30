@@ -1,2 +1,0 @@
-\babel@toc {russian}{}\relax 
-\contentsline {section}{\numberline {1}Теорема Кука об NP-полноте задачи выполнимости булевой формулы}{2}{section.1}%

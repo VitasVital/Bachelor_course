@@ -1,2 +1,0 @@
-\babel@toc {russian}{}\relax 
-\contentsline {section}{\numberline {1}Понятие об алгоритмической неразрешимости. Примеры алгоритмически неразрешимых проблем}{2}{section.1}%

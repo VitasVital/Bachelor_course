@@ -1,2 +1,0 @@
-\babel@toc {russian}{}\relax 
-\contentsline {section}{\numberline {1}Нормальные алгоритмы Маркова}{2}{section.1}%
