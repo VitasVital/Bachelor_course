@@ -152,6 +152,7 @@ class BinaryTRNG:
             alpha = int_to_binary_array(current_state_idx, self.N)
             gamma = np.concatenate([alpha, self.beta])
             new_val = int(np.dot(self.Conn[k, :], gamma) % 2)
+            alpha_snap = alpha.copy()
             
             alpha[k] = new_val
             current_state_idx = binary_array_to_int(alpha)
@@ -160,8 +161,8 @@ class BinaryTRNG:
             timers[k] = np.random.exponential(delay_scale)
             
             # Сэмплирование по тактовому сигналу
-            while current_time - last_sample_time >= clock_D:
-                alpha_snap = int_to_binary_array(current_state_idx, self.N)
+            while current_time - last_sample_time >= clock_D and len(sequence) < num_samples:
+                # До текущего события выход имеет прежнее состояние
                 out_bits = alpha_snap[output_gates]
                 sequence.append(binary_array_to_int(out_bits))
                 last_sample_time += clock_D

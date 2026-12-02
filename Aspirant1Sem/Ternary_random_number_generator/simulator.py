@@ -136,8 +136,9 @@ class TRNGSimulator:
                 self.timers -= dt
                 self.timers[k] = self._generate_delay()
             # Сэмплирование по тактовому сигналу (добавляем все пропущенные отсчёты)
-            while current_time - last_sample_time >= self.clock_D:
-                state_current = self.idx_to_state[self.current_state_idx]
+            while current_time - last_sample_time >= self.clock_D and len(sequence) < num_steps:
+                # До текущего события выход имеет прежнее состояние
+                state_current = state
                 if self.topology == 'ring_omit_output':
                     # Используем любой выход, кроме record_output, например, (record_output+1)%N
                     out_idx = (self.record_output + 1) % self.N

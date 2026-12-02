@@ -101,14 +101,19 @@ def frequency_monobit(sequence, alpha: float = 0.01) -> TestResult:
 
 
 # 2.2 Frequency Test within a Block
-def frequency_within_block(sequence, block_size: int = 20,
+def frequency_within_block(sequence, block_size: int | None = None,
                            alpha: float = 0.01) -> TestResult:
     bits = as_bits(sequence)
-    n, m = bits.size, int(block_size)
+    n = bits.size
+    use_99_blocks = block_size is None and n // 20 >= 100
+    if block_size is None:
+        m = n // 99 if use_99_blocks else 20
+    else:
+        m = int(block_size)
     name = "Frequency within a Block"
     if m < 1 or n // m < 1:
         return _not_eligible(name, "Нужен хотя бы один полный блок; рекомендуется n >= 100.", n=n, M=m)
-    blocks = n // m
+    blocks = 99 if use_99_blocks else n // m
     proportions = bits[:blocks * m].reshape(blocks, m).mean(axis=1)
     chi_sq = float(4 * m * np.sum((proportions - 0.5) ** 2))
     p = float(gammaincc(blocks / 2.0, chi_sq / 2.0))

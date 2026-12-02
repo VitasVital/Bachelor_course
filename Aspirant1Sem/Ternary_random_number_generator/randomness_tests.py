@@ -50,7 +50,7 @@ def runs_test(seq):
             runs += 1
     mu = 1 + 2 * (n - 1) / 3
     # Точная дисперсия для трёх равновероятных категорий (Wald-Wolfowitz)
-    var = (2 * n + 1) / 9
+    var = 2 * (n - 1) / 9
     z = (runs - mu) / np.sqrt(var)
     p = 2 * (1 - norm.cdf(abs(z)))
     return z, p
@@ -150,7 +150,7 @@ def block_entropy_test(seq, block_size=3):
         return 0, 1.0
     observed = Counter(blocks)
     expected_count = len(blocks) / (3**block_size)
-    stat = sum((count - expected_count)**2 / expected_count for count in observed.values())
+    stat = sum(count**2 for count in observed.values()) / expected_count - len(blocks)
     df = 3**block_size - 1
     p = 1 - chi2.cdf(stat, df)
     return stat, p

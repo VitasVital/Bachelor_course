@@ -68,8 +68,12 @@ def stationary_distribution(Q: np.ndarray, N: int) -> np.ndarray:
     b[-1] = 1.0
     # Решаем переопределённую систему
     p, _, _, _ = np.linalg.lstsq(A_aug, b, rcond=None)
-    p = np.maximum(p, 0)
+    if np.any(p < -1e-12):
+        raise ValueError("Стационарный вектор содержит отрицательные вероятности")
     p = p / np.sum(p)
+    residual = np.linalg.norm(A @ p, ord=np.inf)
+    if residual > 1e-10 * max(1.0, np.linalg.norm(A, ord=np.inf)):
+        raise ValueError("Большой остаток стационарного уравнения")
     return p
 
 def compute_convergence_rate(Q: np.ndarray, N: int) -> float:
